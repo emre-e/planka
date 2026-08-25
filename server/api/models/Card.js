@@ -20,11 +20,13 @@
  *         - id
  *         - boardId
  *         - listId
+ *         - parentCardId
  *         - creatorUserId
  *         - prevListId
  *         - coverAttachmentId
  *         - type
  *         - position
+ *         - childPosition
  *         - name
  *         - description
  *         - dueDate
@@ -48,6 +50,11 @@
  *           type: string
  *           description: ID of the list the card belongs to
  *           example: "1357158568008091266"
+ *         parentCardId:
+ *           type: string
+ *           nullable: true
+ *           description: ID of the parent card; null for top-level cards
+ *           example: "1357158568008091270"
  *         creatorUserId:
  *           type: string
  *           nullable: true
@@ -72,6 +79,11 @@
  *           type: number
  *           nullable: true
  *           description: Position of the card within the list
+ *           example: 65536
+ *         childPosition:
+ *           type: number
+ *           nullable: true
+ *           description: Position of the card among its parent's direct children
  *           example: 65536
  *         name:
  *           type: string
@@ -162,6 +174,11 @@ module.exports = {
       type: 'number',
       allowNull: true,
     },
+    childPosition: {
+      type: 'number',
+      allowNull: true,
+      columnName: 'child_position',
+    },
     name: {
       type: 'string',
       required: true,
@@ -216,6 +233,14 @@ module.exports = {
       model: 'List',
       required: true,
       columnName: 'list_id',
+    },
+    parentCardId: {
+      model: 'Card',
+      columnName: 'parent_card_id',
+    },
+    childCards: {
+      collection: 'Card',
+      via: 'parentCardId',
     },
     creatorUserId: {
       model: 'User',
