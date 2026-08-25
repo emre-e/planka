@@ -20,6 +20,10 @@ module.exports = {
 
   exits: {
     positionMustBeInValues: {},
+    parentCardNotFound: {},
+    parentCardMustBelongToBoard: {},
+    parentCardCreatesCycle: {},
+    childCardsMustBelongToBoard: {},
   },
 
   async fn(inputs) {
@@ -78,6 +82,11 @@ module.exports = {
     if (List.TYPE_STATE_BY_TYPE[values.list.type] === List.TypeStates.CLOSED) {
       values.isClosed = true;
     }
+
+    await sails.helpers.cards.validateHierarchy.with({
+      boardId: values.board.id,
+      parentCardId: values.parentCardId || null,
+    });
 
     const card = await Card.qm.createOne({
       ...values,
